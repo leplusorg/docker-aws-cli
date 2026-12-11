@@ -1,4 +1,4 @@
-FROM public.ecr.aws/amazonlinux/amazonlinux:2023.12.20261209.0-minimal@sha256:9cddb4769c6ef84fc913e64b14bc1986b92e9bf2854d9bdcd18b6015b2cdf8fb
+FROM public.ecr.aws/amazonlinux/amazonlinux:2023.12.20261210.0-minimal@sha256:8593714071eb75a20fc307c831d4330a4270ebb3b6a9eb0f0f3d0b4ed4f51166
 
 HEALTHCHECK NONE
 
