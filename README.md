@@ -4,6 +4,7 @@ Multi-platform Docker container to run the AWS CLI and related tools (`cfn-polic
 
 [![Dockerfile](https://img.shields.io/badge/GitHub-Dockerfile-blue)](aws-cli/Dockerfile)
 [![Docker Build](https://github.com/leplusorg/docker-aws-cli/actions/workflows/docker-build-push.yml/badge.svg?branch=main)](https://github.com/leplusorg/docker-aws-cli/actions?query=workflow:"Docker"+branch:main)
+[![Action Test](https://github.com/leplusorg/docker-aws-cli/actions/workflows/action-test.yml/badge.svg?branch=main)](https://github.com/leplusorg/docker-aws-cli/actions?query=workflow:"Action%20Test"+branch:main)
 [![Docker Stars](https://img.shields.io/docker/stars/leplusorg/aws-cli)](https://hub.docker.com/r/leplusorg/aws-cli)
 [![Docker Pulls](https://img.shields.io/docker/pulls/leplusorg/aws-cli)](https://hub.docker.com/r/leplusorg/aws-cli)
 [![Docker Version](https://img.shields.io/github/v/release/leplusorg/docker-aws-cli?sort=semver)](https://hub.docker.com/r/leplusorg/aws-cli)
@@ -34,6 +35,147 @@ To run the AWS CLI using this image:
 ```bash
 docker run --rm -i leplusorg/aws-cli aws --version
 ```
+
+## Use as a GitHub Action
+
+This repository is also a GitHub Action, so you can run any of the tools
+bundled in the image (`aws`, `cfn-policy-validator`, `jq`, `git`, `zip`,
+`python`...) directly in a workflow, without writing your own `docker run`
+command.
+
+```yaml
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Required to assume an AWS role with OpenID Connect.
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Don't leave the workflow token in .git/config, where the container
+          # could read it from the mounted workspace.
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::123456789012:role/my-role
+          aws-region: us-east-1
+      - name: Sync the site to S3
+        uses: leplusorg/docker-aws-cli@v2023.12.20261217
+        with:
+          args: aws s3 sync site/ s3://my-bucket/
+```
+
+The command runs against your checked-out repository (`$GITHUB_WORKSPACE`), as
+the workflow's own user, so any files it produces are written back next to
+your sources and owned by the runner user.
+
+### AWS credentials
+
+The container does not see the workflow's environment, except for the
+following variables, which are forwarded to it when they are set:
+`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`,
+`AWS_REGION`, `AWS_DEFAULT_REGION`. These are the variables exported by
+[`aws-actions/configure-aws-credentials`](https://github.com/aws-actions/configure-aws-credentials),
+as in the example above, and you can also set them on the step with `env:`.
+Prefer short-lived credentials (an IAM role assumed with OpenID Connect) over
+long-lived access keys stored as secrets.
+
+### Network access
+
+Since the AWS CLI needs to reach AWS, the container has network access by
+default (`network: default`). For commands that work offline, you can run them
+hermetically with no network access:
+
+```yaml
+- name: Check the CLI version
+  uses: leplusorg/docker-aws-cli@v2023.12.20261217
+  with:
+    network: none
+    args: aws --version
+```
+
+### Keeping the workflow token out of the container
+
+The container only sees your workspace and the AWS variables listed above, not
+the rest of the workflow's environment or secrets. However, `actions/checkout`
+stores the workflow's `GITHUB_TOKEN` in `.git/config` by default, and that
+file is inside the mounted workspace. You can keep the token out of reach in
+either of these ways:
+
+- **Recommended:** set `persist-credentials: false` on `actions/checkout`, as
+  in the examples above, unless a later step needs to push with that token.
+- Only grant the workflow the permissions it needs (such as `contents: read`
+  in the example above), so that the token is of little use even if read.
+
+### Choosing the version
+
+The action runs the `leplusorg/aws-cli` image matching the release you pin it
+to: `leplusorg/docker-aws-cli@v2023.12.20261217` runs image
+`leplusorg/aws-cli:2023.12.20261217`. The action reads the version from its
+own code (the Amazon Linux base image version in
+[`aws-cli/Dockerfile`](aws-cli/Dockerfile), which is also what names each
+release), so pinning to the release's full commit SHA works the same way and
+is the safest option, since a SHA cannot be moved like a tag can:
+
+```yaml
+- uses: leplusorg/docker-aws-cli@<full commit SHA of the release> # v2023.12.20261217
+```
+
+Because the image version, the GitHub release and the Git tag are always the
+same value, pinning the action gives you a reproducible tool set without any
+extra configuration, and Dependabot or Renovate can update the pin (using the
+trailing `# v2023.12.20261217` comment) with nothing else to keep in sync.
+
+A commit that is not a release (for example a branch, or `@main`) runs the
+image named by its own `aws-cli/Dockerfile`, which is normally the latest
+release before it. If that version has not been released yet (for example on a
+pull request that bumps the base image), the action logs a warning and uses
+the `latest` image instead. You can always select a specific tag explicitly
+with the `version` input.
+
+### Inputs
+
+| Input     | Required | Default        | Description                                                                                                                  |
+| --------- | -------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `args`    | yes      |                | Command to run inside the container. Interpreted by `/bin/sh`, so pipes, redirects and multiple commands work.               |
+| `version` | no       | pinned release | Tag of the `leplusorg/aws-cli` image to run, e.g. `2023.12.20261217`.                                                        |
+| `workdir` | no       | `.`            | Directory, relative to the workspace, in which to run the command.                                                           |
+| `network` | no       | `default`      | Docker network mode. Set to `none` for a hermetic run of commands that work offline (see [Network access](#network-access)). |
+
+### Action security
+
+This action is designed to minimise supply-chain risk for its users:
+
+- It runs a **released, version-tagged** image of `leplusorg/aws-cli`. A full
+  version tag such as `2023.12.20261217` only ever points at the single build
+  that was published for that release, so pinning the action to
+  `@v2023.12.20261217` gives you a stable, reproducible image.
+- The `args` input is passed to the container through an environment variable
+  and is **never interpolated into the runner's shell**, so it cannot inject
+  commands into the runner. Your command is only ever evaluated inside the
+  sandboxed container.
+- The container runs unprivileged (`--security-opt no-new-privileges`, mapped
+  to the workflow user) and only receives the AWS variables listed in [AWS
+  credentials](#aws-credentials), not the rest of the workflow's environment
+  or secrets.
+
+For the strongest guarantees, pin the action to the full commit SHA of a
+release (see [Choosing the version](#choosing-the-version)) rather than to a
+tag or to `@main`, and check out without persisting the workflow token (see
+[Keeping the workflow token out of the
+container](#keeping-the-workflow-token-out-of-the-container)).
+
+Each `leplusorg/aws-cli` image is published and signed with
+[Sigstore](#sigstore) by this repository's own workflow, and the released
+image is exactly the build that was tested (it is not rebuilt on release).
+
+### Requirements
+
+The action uses Docker and therefore requires a Linux runner (for example
+`ubuntu-latest`) with Docker available, which is the case for GitHub-hosted
+Linux runners.
 
 ## Software Bill of Materials (SBOM)
 
