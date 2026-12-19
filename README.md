@@ -65,7 +65,7 @@ jobs:
           role-to-assume: arn:aws:iam::123456789012:role/my-role
           aws-region: us-east-1
       - name: Sync the site to S3
-        uses: leplusorg/docker-aws-cli@v2023.12.20261217
+        uses: leplusorg/docker-aws-cli@384250cecaa65af9cae8ca12724797eb2f126fd1 # v2023.12.20261217
         with:
           args: aws s3 sync site/ s3://my-bucket/
 ```
@@ -93,7 +93,7 @@ hermetically with no network access:
 
 ```yaml
 - name: Check the CLI version
-  uses: leplusorg/docker-aws-cli@v2023.12.20261217
+  uses: leplusorg/docker-aws-cli@384250cecaa65af9cae8ca12724797eb2f126fd1 # v2023.12.20261217
   with:
     network: none
     args: aws --version
@@ -116,14 +116,15 @@ either of these ways:
 
 The action runs the `leplusorg/aws-cli` image matching the release you pin it
 to: `leplusorg/docker-aws-cli@v2023.12.20261217` runs image
-`leplusorg/aws-cli:2023.12.20261217`. The action reads the version from its
-own code (the Amazon Linux base image version in
+`leplusorg/aws-cli:2023.12.20261217`. The action reads the version from its own
+code (the Amazon Linux base image version in
 [`aws-cli/Dockerfile`](aws-cli/Dockerfile), which is also what names each
-release), so pinning to the release's full commit SHA works the same way and
-is the safest option, since a SHA cannot be moved like a tag can:
+release), so pinning to the release's full commit SHA works the same way and is
+the safest option, since a SHA cannot be moved like a tag can. That is the form
+the examples above use:
 
 ```yaml
-- uses: leplusorg/docker-aws-cli@<full commit SHA of the release> # v2023.12.20261217
+- uses: leplusorg/docker-aws-cli@384250cecaa65af9cae8ca12724797eb2f126fd1 # v2023.12.20261217
 ```
 
 Because the image version, the GitHub release and the Git tag are always the
