@@ -5,6 +5,7 @@ Multi-platform Docker image and GitHub Action to run the AWS CLI and related Dev
 Use it as a [GitHub Action](#use-as-a-github-action) or as a [Docker image](https://hub.docker.com/r/leplusorg/aws-cli).
 
 [![Dockerfile](https://img.shields.io/badge/GitHub-Dockerfile-blue)](aws-cli/Dockerfile)
+[![GitHub Marketplace](https://img.shields.io/badge/GitHub-Marketplace-blue)](https://github.com/marketplace/actions/aws-cli-toolbox)
 [![Docker Build](https://github.com/leplusorg/docker-aws-cli/actions/workflows/docker-build-push.yml/badge.svg?branch=main)](https://github.com/leplusorg/docker-aws-cli/actions?query=workflow:"Docker"+branch:main)
 [![Action Test](https://github.com/leplusorg/docker-aws-cli/actions/workflows/action-test.yml/badge.svg?branch=main)](https://github.com/leplusorg/docker-aws-cli/actions?query=workflow:"Action%20Test"+branch:main)
 [![Docker Stars](https://img.shields.io/docker/stars/leplusorg/aws-cli)](https://hub.docker.com/r/leplusorg/aws-cli)
@@ -64,7 +65,7 @@ jobs:
           role-to-assume: arn:aws:iam::123456789012:role/my-role
           aws-region: us-east-1
       - name: Sync the site to S3
-        uses: leplusorg/docker-aws-cli@v2023.12.20261217
+        uses: leplusorg/docker-aws-cli@384250cecaa65af9cae8ca12724797eb2f126fd1 # v2023.12.20261217
         with:
           args: aws s3 sync site/ s3://my-bucket/
 ```
@@ -92,7 +93,7 @@ hermetically with no network access:
 
 ```yaml
 - name: Check the CLI version
-  uses: leplusorg/docker-aws-cli@v2023.12.20261217
+  uses: leplusorg/docker-aws-cli@384250cecaa65af9cae8ca12724797eb2f126fd1 # v2023.12.20261217
   with:
     network: none
     args: aws --version
@@ -115,14 +116,15 @@ either of these ways:
 
 The action runs the `leplusorg/aws-cli` image matching the release you pin it
 to: `leplusorg/docker-aws-cli@v2023.12.20261217` runs image
-`leplusorg/aws-cli:2023.12.20261217`. The action reads the version from its
-own code (the Amazon Linux base image version in
+`leplusorg/aws-cli:2023.12.20261217`. The action reads the version from its own
+code (the Amazon Linux base image version in
 [`aws-cli/Dockerfile`](aws-cli/Dockerfile), which is also what names each
-release), so pinning to the release's full commit SHA works the same way and
-is the safest option, since a SHA cannot be moved like a tag can:
+release), so pinning to the release's full commit SHA works the same way and is
+the safest option, since a SHA cannot be moved like a tag can. That is the form
+the examples above use:
 
 ```yaml
-- uses: leplusorg/docker-aws-cli@<full commit SHA of the release> # v2023.12.20261217
+- uses: leplusorg/docker-aws-cli@384250cecaa65af9cae8ca12724797eb2f126fd1 # v2023.12.20261217
 ```
 
 Because the image version, the GitHub release and the Git tag are always the
