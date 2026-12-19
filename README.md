@@ -1,6 +1,8 @@
 # AWS CLI
 
-Multi-platform Docker container to run the AWS CLI and related tools (`cfn-policy-validator`, `jq`, `git`, `zip`, `python`, `perl`...).
+Multi-platform Docker image and GitHub Action to run the AWS CLI and related DevOps tools for CloudFormation and infrastructure as code (`aws-sam-cli`, `checkov`, `cfn-policy-validator`, `jq`, `git`, `zip`, `python`, `perl`...).
+
+Use it as a [GitHub Action](#use-as-a-github-action) or as a [Docker image](https://hub.docker.com/r/leplusorg/aws-cli).
 
 [![Dockerfile](https://img.shields.io/badge/GitHub-Dockerfile-blue)](aws-cli/Dockerfile)
 [![Docker Build](https://github.com/leplusorg/docker-aws-cli/actions/workflows/docker-build-push.yml/badge.svg?branch=main)](https://github.com/leplusorg/docker-aws-cli/actions?query=workflow:"Docker"+branch:main)
