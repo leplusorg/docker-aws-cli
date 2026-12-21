@@ -1,6 +1,6 @@
 aws-sam-cli==1.175.0
 cfn-lint==1.63.0
 cfn-policy-validator==0.0.37
-checkov==3.4.14
+checkov==3.4.15
 remarshal==2.1.4
 yamlpath==3.9.1
