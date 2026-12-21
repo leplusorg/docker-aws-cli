@@ -1,6 +1,6 @@
 module leplus.org/docker-aws-cli
 
-require github.com/mikefarah/yq/v4 v4.54.3
+require github.com/mikefarah/yq/v4 v4.55.1
 
 require (
 	github.com/a8m/envsubst v1.4.3 // indirect
@@ -26,10 +26,10 @@ require (
 	github.com/zclconf/go-cty v1.20.0 // indirect
 	go.yaml.in/yaml/v4 v4.0.0 // indirect
 	golang.org/x/mod v0.43.0 // indirect
-	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
-	golang.org/x/sys v0.50.0 // indirect
-	golang.org/x/text v0.44.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 	golang.org/x/tools v0.53.0 // indirect
 )
 
