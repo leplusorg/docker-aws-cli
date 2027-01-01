@@ -30,6 +30,49 @@ jobs:
             CC0-1.0,
             MIT,
             MIT-0
+          # Dependencies of the pipx apps whose license is not in
+          # allow-licenses, accepted after review: they are installed
+          # unmodified as separate tools in the image. The purls have no
+          # version, so updates pass the check, while a new dependency with
+          # such a license still fails it.
+          # - aiohappyeyeballs: PSF-2.0, permissive. GitHub also detects GPL in
+          #   the PSF license's history section.
+          # - aws-lambda-builders: Apache-2.0, with Python-2.0 parts,
+          #   permissive.
+          # - botocore: Apache-2.0, with MIT parts and the MPL-2.0 CA bundle it
+          #   vendors from certifi.
+          # - certifi: MPL-2.0, the Mozilla CA bundle, shipped unmodified.
+          # - contextlib2: PSF-2.0, permissive. GitHub also detects GPL in the
+          #   PSF license's history section.
+          # - defusedxml: PSF-2.0, permissive.
+          # - ecdsa: MIT, with public domain parts.
+          # - lark: MIT, with one MPL-2.0 file (its standalone parser
+          #   generator).
+          # - regex: Apache-2.0, with CNRI-Python parts from CPython,
+          #   permissive.
+          # - spdx-tools: Apache-2.0 declared. GitHub also detects GPL-2.0-only
+          #   in its files.
+          # - text-unidecode: Artistic-1.0-Perl or GPL, shipped unmodified.
+          # - tqdm: MPL-2.0 and MIT, shipped unmodified.
+          # - typing-extensions: PSF-2.0, permissive.
+          # - wcwidth: MIT, with HPND-Markus-Kuhn parts, permissive.
+          # - yamlpath: ISC, permissive.
+          allow-dependencies-licenses: >-
+            pkg:pypi/aiohappyeyeballs,
+            pkg:pypi/aws-lambda-builders,
+            pkg:pypi/botocore,
+            pkg:pypi/certifi,
+            pkg:pypi/contextlib2,
+            pkg:pypi/defusedxml,
+            pkg:pypi/ecdsa,
+            pkg:pypi/lark,
+            pkg:pypi/regex,
+            pkg:pypi/spdx-tools,
+            pkg:pypi/text-unidecode,
+            pkg:pypi/tqdm,
+            pkg:pypi/typing-extensions,
+            pkg:pypi/wcwidth,
+            pkg:pypi/yamlpath
           comment-summary-in-pr: always
           # Accepted vulnerabilities in checkov's lock, with no fixed release
           # checkov can use. The reasons and expiry dates are in
