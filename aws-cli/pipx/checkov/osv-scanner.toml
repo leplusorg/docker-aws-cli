@@ -1,0 +1,62 @@
+# Vulnerabilities osv-scanner should not report in checkov's lock. osv-scanner
+# reads this file because it sits next to requirements.txt. Every entry
+# expires, so it has to be looked at again instead of being silently ignored
+# forever. The same GHSAs are in allow-ghsas in
+# .github/workflows/dependency-review.yml: remove them from both places.
+
+[[IgnoredVulns]]
+# asteval sandbox escape through BaseException subclasses (CVE-2026-55244),
+# fixed in 1.0.9. checkov evaluates expressions from the scanned Terraform with
+# asteval, so this is reachable when scanning untrusted code. It can't be fixed
+# in the lock: checkov pins asteval==1.0.6 exactly (still in 3.4.20). Remove
+# this entry once checkov allows asteval 1.0.9 or later.
+id = "GHSA-89v8-rhwq-hf77"
+effectiveUntil = 2027-04-01T00:00:00Z
+reason = "checkov pins asteval==1.0.6 exactly; reachable when scanning untrusted Terraform until checkov allows 1.0.9."
+
+[[IgnoredVulns]]
+# asteval sandbox escape through numpy ctypes (CVE-2026-102734), fixed in
+# 1.0.9. checkov creates its asteval interpreter with use_numpy=False, and it
+# pins asteval==1.0.6 exactly (see above).
+id = "GHSA-9w56-46f6-3qhx"
+effectiveUntil = 2027-04-01T00:00:00Z
+reason = "checkov pins asteval==1.0.6 exactly and disables numpy in its interpreter."
+
+[[IgnoredVulns]]
+# ecdsa Minerva timing attack on P-256 signing (CVE-2024-23342). There is no
+# fixed release and upstream considers side channels out of scope. checkov
+# only uses ecdsa to verify the signatures of external checks with a public
+# key; the attack leaks the nonce of signatures made with a private key.
+id = "GHSA-wj6h-64fc-37mp"
+effectiveUntil = 2027-07-01T00:00:00Z
+reason = "No fixed ecdsa release; checkov only verifies signatures, the timing attack targets signing."
+
+[[IgnoredVulns]]
+# orjson (via policy-sentry, via cloudsplaining): 3.13.0 is both affected and
+# the latest release, so there is no fix yet. policy-sentry only calls
+# orjson.loads() on bytes read from files, never orjson.dumps(). Remove these
+# entries once orjson publishes a fixed release and the lock picks it up.
+# Key substitution after a hash collision in orjson.loads() (CVE-2026-111182).
+id = "GHSA-8w9h-qcf8-jg86"
+effectiveUntil = 2027-02-01T00:00:00Z
+reason = "No fixed orjson release yet; policy-sentry only loads JSON files with it."
+
+[[IgnoredVulns]]
+# Heap buffer overflow in orjson.dumps() (CVE-2026-111186), see above.
+id = "GHSA-gxwc-9pfr-x84p"
+effectiveUntil = 2027-02-01T00:00:00Z
+reason = "No fixed orjson release yet; policy-sentry never calls orjson.dumps()."
+
+[[IgnoredVulns]]
+# Heap buffer overflow in orjson.dumps() closing nested arrays
+# (CVE-2026-120506), see above.
+id = "GHSA-x24x-6cph-g679"
+effectiveUntil = 2027-02-01T00:00:00Z
+reason = "No fixed orjson release yet; policy-sentry never calls orjson.dumps()."
+
+[[IgnoredVulns]]
+# Use-after-free in orjson.loads() on a released memoryview (CVE-2026-111189),
+# see above. policy-sentry passes bytes, not memoryviews.
+id = "GHSA-xx49-6mph-j9xm"
+effectiveUntil = 2027-02-01T00:00:00Z
+reason = "No fixed orjson release yet; policy-sentry only passes bytes to orjson.loads()."
