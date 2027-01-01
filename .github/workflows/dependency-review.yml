@@ -31,3 +31,14 @@ jobs:
             MIT,
             MIT-0
           comment-summary-in-pr: always
+          # Accepted vulnerabilities in checkov's lock, with no fixed release
+          # checkov can use. The reasons and expiry dates are in
+          # aws-cli/pipx/checkov/osv-scanner.toml: remove them from both places.
+          allow-ghsas: >-
+            GHSA-89v8-rhwq-hf77,
+            GHSA-9w56-46f6-3qhx,
+            GHSA-wj6h-64fc-37mp,
+            GHSA-8w9h-qcf8-jg86,
+            GHSA-gxwc-9pfr-x84p,
+            GHSA-x24x-6cph-g679,
+            GHSA-xx49-6mph-j9xm

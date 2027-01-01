@@ -20,6 +20,9 @@ Build context for the `leplusorg/aws-cli` container image. See the
   run `pip-compile --allow-unsafe --generate-hashes --strip-extras
 requirements.in` in that directory with Python 3.14 (the lock header records
   both, and Dependabot reuses them).
+- `pipx/checkov/osv-scanner.toml` — the vulnerabilities in checkov's lock that
+  osv-scanner should not report, each with its reason and an expiry date
+  (mirrored in `allow-ghsas` in the dependency review workflow).
 - `go.mod` — the Go tools installed in the image, with their pinned versions.
   The `Dockerfile` runs `go install` for each direct `require` line (currently
   only `yq`, a workaround until Amazon Linux ships a `yq` package). The `//
