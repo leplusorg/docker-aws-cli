@@ -52,18 +52,21 @@ RUN dnf upgrade -y \
     && dnf clean all \
     && rm -rf /var/cache/yum
 
-# FIXME @TL workaround until Amazon Linux gets a pipx package
-RUN pip3.14 install --no-cache-dir --upgrade --break-system-packages pipx==1.11.0
+COPY pipx /tmp/pipx
 
-COPY requirements.txt /tmp/requirements.txt
-
-# Install each app from requirements.txt in its own venv, using the lines
-# marked "constraint" as pip constraints to pin some of their dependencies.
-RUN pipx ensurepath --global \
-    && sed -n -e 's/#[[:space:]]*constraint[[:space:]]*$//p' /tmp/requirements.txt > /tmp/constraints.txt \
-    && sed -e '/#[[:space:]]*constraint[[:space:]]*$/d' -e 's/#.*//' /tmp/requirements.txt \
-    | xargs -n 1 pipx install --python python3.14 --global --pip-args=--constraint=/tmp/constraints.txt \
-    && rm -f /tmp/requirements.txt /tmp/constraints.txt
+# Each pipx/*/requirements.txt is a pip-compile lock, with hashes, of the
+# requirements.in next to it. Install pipx itself (FIXME @TL workaround until
+# Amazon Linux gets a pipx package), then the pip of pipx's shared venv, then
+# each app in its own venv. --require-hashes fails the build if a package is
+# missing from the lock. The shared venv is created first because pipx passes
+# --pip-args to its creation too, and pip is only in the _shared lock.
+RUN pip3.14 install --no-cache-dir --break-system-packages --require-hashes --requirement /tmp/pipx/_bootstrap/requirements.txt \
+    && pipx ensurepath --global \
+    && pipx upgrade-shared --global --pip-args="--no-cache-dir --require-hashes --constraint=/tmp/pipx/_shared/requirements.txt" \
+    && for app in /tmp/pipx/[!_]*/; do \
+        pipx install --python python3.14 --global --pip-args="--no-cache-dir --require-hashes --constraint=${app}requirements.txt" "$(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "${app}requirements.in")" || exit 1; \
+    done \
+    && rm -rf /tmp/pipx
 
 COPY go.mod /tmp/go.mod
 
