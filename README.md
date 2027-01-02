@@ -65,7 +65,7 @@ jobs:
           role-to-assume: arn:aws:iam::123456789012:role/my-role
           aws-region: us-east-1
       - name: Sync the site to S3
-        uses: leplusorg/docker-aws-cli@384250cecaa65af9cae8ca12724797eb2f126fd1 # v2023.12.20261217
+        uses: leplusorg/docker-aws-cli@6e079a4841f5fa6a755331963854ab70ed8c9030 # v2027.1.0
         with:
           args: aws s3 sync site/ s3://my-bucket/
 ```
@@ -93,7 +93,7 @@ hermetically with no network access:
 
 ```yaml
 - name: Check the CLI version
-  uses: leplusorg/docker-aws-cli@384250cecaa65af9cae8ca12724797eb2f126fd1 # v2023.12.20261217
+  uses: leplusorg/docker-aws-cli@6e079a4841f5fa6a755331963854ab70ed8c9030 # v2027.1.0
   with:
     network: none
     args: aws --version
@@ -123,13 +123,13 @@ option, since a SHA cannot be moved like a tag can. That is the form the
 examples above use:
 
 ```yaml
-- uses: leplusorg/docker-aws-cli@384250cecaa65af9cae8ca12724797eb2f126fd1 # v2023.12.20261217
+- uses: leplusorg/docker-aws-cli@6e079a4841f5fa6a755331963854ab70ed8c9030 # v2027.1.0
 ```
 
 Because the image version, the GitHub release and the Git tag are always the
 same value, pinning the action gives you a reproducible tool set without any
 extra configuration, and Dependabot or Renovate can update the pin (using the
-trailing `# v2023.12.20261217` comment) with nothing else to keep in sync.
+trailing `# v2027.1.0` comment) with nothing else to keep in sync.
 
 Versions are calendar versions, `YYYY.M.PATCH`: the image is released every
 month with the package updates merged since the previous release, and the patch
